@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistem Informasi Inventaris Toko Gisya
 
-## Getting Started
+Aplikasi web lokal (`localhost`) untuk pengelolaan persediaan barang warung kelontong **Toko Gisya**, dibangun berdasarkan Laporan Analisa dan Desain Perangkat Lunak (Bab 1–3). Aplikasi ini berfokus pada pengelolaan inventaris (stok masuk, barang keluar, pembaruan harga & margin otomatis, notifikasi stok menipis, serta laporan PDF) dan **bukan** sistem kasir/POS.
 
-First, run the development server:
+## Tech Stack
 
+- **Framework**: Next.js 16 (App Router, TypeScript)
+- **Styling**: Tailwind CSS
+- **Database & ORM**: SQLite + Prisma 7 (`@prisma/adapter-better-sqlite3`)
+- **Autentikasi**: Cookie JWT (`jose`) + Password Hashing (`bcryptjs`)
+- **Ekspor PDF**: `jspdf` + `jspdf-autotable`
+
+## Cara Instalasi
+
+1. Pastikan **Node.js** (v20/v22+) dan **npm** sudah terinstal.
+2. Instal seluruh dependensi:
+   ```bash
+   npm install
+   ```
+3. Pastikan file `.env` tersedia di root proyek:
+   ```env
+   DATABASE_URL="file:./dev.db"
+   SESSION_SECRET="toko-gisya-inventaris-lokal-rahasia-2026"
+   ```
+4. Sinkronkan skema database dan jalankan seed data awal:
+   ```bash
+   npx prisma db push
+   npx prisma generate
+   npm run db:seed
+   ```
+
+## Cara Menjalankan
+
+### Mode Pengembangan (Development)
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+Buka browser dan akses `http://localhost:3000`.
+
+### Mode Produksi (Build & Start Lokal)
+```bash
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Akun Default (Seed Data)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Peran | Username | Password | Hak Akses |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin123` | Akses penuh: Dashboard, Kelola Barang & Stok, Kelola Kategori, Transaksi Barang Keluar, Ubah Harga, Notifikasi Stok, Laporan Inventaris, Logout |
+| **Pemilik** | `pemilik` | `pemilik123` | Akses pemantauan: Halaman Utama & Laporan Inventaris (`/laporan`), Logout |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Seed data juga otomatis mengisi **5 kategori** (`Sembako`, `Makanan`, `Minuman`, `Kebutuhan Rumah Tangga`, `Lainnya`) dan **15 barang contoh** khas warung kelontong (termasuk barang stok menipis dan stok habis).
 
-## Learn More
+## Cara Reset Database
 
-To learn more about Next.js, take a look at the following resources:
+Jika ingin mengembalikan database ke kondisi awal (data seed default):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Hapus file database lokal SQLite
+rm -f dev.db
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Buat ulang tabel dari skema Prisma dan isi ulang seed data
+npx prisma db push
+npm run db:seed
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Atau pada Windows PowerShell:
+```powershell
+Remove-Item -Force dev.db -ErrorAction SilentlyContinue
+npx prisma db push
+npm run db:seed
+```

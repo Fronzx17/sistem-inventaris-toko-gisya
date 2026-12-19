@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  username     String        @unique
+  password     String
+  role         String
+  nama_lengkap String
+  created_at   DateTime      @default(now())
+  riwayat_stok RiwayatStok[]
+
+  @@map("users")
+}
+
+model Kategori {
+  id            Int      @id @default(autoincrement())
+  nama_kategori String   @unique
+  deskripsi     String   @default("")
+  created_at    DateTime @default(now())
+  barang        Barang[]
+
+  @@map("kategori")
+}
+
+model Barang {
+  id           Int           @id @default(autoincrement())
+  kode_barang  String        @unique
+  nama_barang  String
+  kategori_id  Int
+  kategori     Kategori      @relation(fields: [kategori_id], references: [id])
+  satuan       String
+  harga_beli   Float
+  harga_jual   Float
+  stok         Int           @default(0)
+  stok_minimum Int           @default(0)
+  supplier     String        @default("")
+  deskripsi    String        @default("")
+  created_at   DateTime      @default(now())
+  updated_at   DateTime      @updatedAt
+  riwayat_stok RiwayatStok[]
+
+  @@map("barang")
+}
+
+model RiwayatStok {
+  id           Int      @id @default(autoincrement())
+  barang_id    Int
+  barang       Barang   @relation(fields: [barang_id], references: [id], onDelete: Cascade)
+  user_id      Int
+  user         User     @relation(fields: [user_id], references: [id])
+  jenis        String
+  jumlah       Int
+  stok_sebelum Int      @default(0)
+  stok_sesudah Int      @default(0)
+  keterangan   String   @default("")
+  tanggal      DateTime @default(now())
+
+  @@map("riwayat_stok")
+}
