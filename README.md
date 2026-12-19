@@ -6,7 +6,7 @@ Aplikasi web lokal (`localhost`) untuk pengelolaan persediaan barang warung kelo
 
 - **Framework**: Next.js 16 (App Router, TypeScript)
 - **Styling**: Tailwind CSS
-- **Database & ORM**: SQLite + Prisma 7 (`@prisma/adapter-better-sqlite3`)
+- **Database & ORM**: SQLite + Prisma 7 (`@prisma/adapter-libsql`)
 - **Autentikasi**: Cookie JWT (`jose`) + Password Hashing (`bcryptjs`)
 - **Ekspor PDF**: `jspdf` + `jspdf-autotable`
 
@@ -17,7 +17,7 @@ Aplikasi web lokal (`localhost`) untuk pengelolaan persediaan barang warung kelo
    ```bash
    npm install
    ```
-3. Pastikan file `.env` tersedia di root proyek:
+3. Buat file `.env` di root proyek (wajib dibuat setelah `git clone`):
    ```env
    DATABASE_URL="file:./dev.db"
    SESSION_SECRET="toko-gisya-inventaris-lokal-rahasia-2026"
